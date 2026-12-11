@@ -6,7 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { EmotionKey, EMOTION_MAP } from '../content/emotions';
 
-const INK = '#0E0E10';
+const INK = '#0E0E0E';
 const st = { stroke: INK, strokeWidth: 4.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
 
 function eyes(key: EmotionKey) {

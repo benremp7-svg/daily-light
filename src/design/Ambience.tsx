@@ -16,10 +16,11 @@ export function periodFor(d = new Date()): Period {
 }
 
 const PALETTE: Record<Period, { dark: [string, string]; light: [string, string] }> = {
-  dawn: { dark: ['#262247', '#4A2F3E'], light: ['#DCD6F2', '#F5DDDB'] },
-  day: { dark: ['#22252B', '#1A1C20'], light: ['#E4E7EC', '#EFEFEF'] },
-  dusk: { dark: ['#38233F', '#26303D'], light: ['#E7D7E8', '#D9E0E8'] },
-  night: { dark: ['#101018', '#0B0B0C'], light: ['#E2E2EA', '#EDEBE8'] },
+  // Grays only: brighter at dawn and midday, dimmer at dusk and night.
+  dawn: { dark: ['#2A2A2A', '#1C1C1C'], light: ['#DCDCDC', '#ECECEC'] },
+  day: { dark: ['#232323', '#1A1A1A'], light: ['#E4E4E4', '#EFEFEF'] },
+  dusk: { dark: ['#1E1E1E', '#161616'], light: ['#D8D8D8', '#E6E6E6'] },
+  night: { dark: ['#121212', '#0B0B0B'], light: ['#E2E2E2', '#EDEDED'] },
 };
 
 /** A barely-there glow behind Today that shifts with the time of day and breathes very slowly. */

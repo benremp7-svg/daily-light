@@ -56,7 +56,7 @@ export const VerseSheet = forwardRef<SheetHandle, { verse: Verse }>(({ verse }, 
       )}
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
         <Button small kind="secondary" title={saved ? 'Saved' : 'Save'} onPress={toggle} icon={<HeartIcon color={saved ? t.accent : t.text} size={17} filled={saved} />} />
-        <Button small kind="secondary" title="Share" onPress={() => shareView(shareRef, 'Share this verse')} icon={<ShareIcon color={t.text} size={17} />} />
+        <Button small kind="secondary" title="Share" onPress={() => shareView(shareRef, 'Share this verse', true, `${verse.text}\n— ${verse.reference}`)} icon={<ShareIcon color={t.text} size={17} />} />
         <Button small kind="ghost" title="Memorize" onPress={() => { (ref as any)?.current?.close(); router.push({ pathname: '/memorize', params: { id: String(verse.id) } }); }} />
       </View>
       <Muted style={{ fontSize: 11.5, marginTop: 6 }}>World English Bible (public domain)</Muted>

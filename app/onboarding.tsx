@@ -5,7 +5,7 @@ import Animated, { FadeInRight, FadeOutLeft, ReduceMotion } from 'react-native-r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../src/lib/store';
 import { Body, Button, Card, Chip, Display, Grain, Kicker, Muted, Press, useTheme } from '../src/design/ui';
-import { ACCENTS, AccentKey, fonts, makeTheme } from '../src/design/tokens';
+import { fonts } from '../src/design/tokens';
 import { Mark } from '../src/design/Icons';
 import { Field, INTERESTS, TimeStepper, Toggle } from '../src/features/common';
 import { authAvailable, authenticate } from '../src/features/Lock';
@@ -29,12 +29,12 @@ export default function Onboarding() {
   const [lockInfo, setLockInfo] = useState({ ok: false, label: 'passcode' });
   useEffect(() => { authAvailable().then(setLockInfo).catch(() => {}); }, []);
 
-  const steps = 7;
+  const web = Platform.OS === 'web';
   const next = async () => {
     haptic.tap();
     if (step < steps - 1) return setStep(step + 1);
     setSettings({ onboarded: true });
-    await setupNotifications().catch(() => {});
+    if (!web) await setupNotifications().catch(() => {});
     router.replace('/');
   };
 
@@ -43,16 +43,17 @@ export default function Onboarding() {
       <Mark color={t.accent} size={64} />
       <Display style={{ fontSize: 42, lineHeight: 48 }}>Daily Light</Display>
       <Body style={{ color: t.muted, fontSize: 17, lineHeight: 26 }}>
-        A quiet minute in the morning and a quick check-in at night. Goals, feelings, calm and a little faith, all private on your phone.
+        A quiet minute in the morning and a quick check-in at night. Goals, feelings, calm, a little faith and a little learning, all private to you.
       </Body>
     </View>,
     <View key="n" style={{ gap: 16 }}>
       <Kicker>First things first</Kicker>
       <Display>What should we call you?</Display>
       <Field value={s.name} onChangeText={(name) => setSettings({ name })} placeholder="First name" autoFocus autoCapitalize="words" returnKeyType="next" onSubmitEditing={next} />
-      <Muted>Only used for greetings. It never leaves your phone.</Muted>
+      <Muted>Only used for greetings.</Muted>
     </View>,
-    <View key="t" style={{ gap: 18 }}>
+    // Notification times only matter on the phone app. The website can't send notifications.
+    !web && <View key="t" style={{ gap: 18 }}>
       <Kicker>Your rhythm</Kicker>
       <Display>When do you wake up and wind down?</Display>
       <Card>
@@ -63,29 +64,6 @@ export default function Onboarding() {
         <TimeStepper h={s.bedHour} m={s.bedMinute} onChange={(h, m) => setSettings({ bedHour: h, bedMinute: m })} />
       </Card>
       <Muted>We'll send a gentle notification at these times. You can change them anytime.</Muted>
-    </View>,
-    <View key="a" style={{ gap: 16 }}>
-      <Kicker>Make it yours</Kicker>
-      <Display>Pick an accent.</Display>
-      <View style={{ gap: 8 }}>
-        {(Object.keys(ACCENTS) as AccentKey[]).map((k) => {
-          const c = makeTheme(t.mode, k).accent;
-          const on = s.accent === k;
-          return (
-            <Press key={k} haptics="select" onPress={() => setSettings({ accent: k })} accessibilityRole="radio" accessibilityState={{ selected: on }}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: on ? c : t.line, backgroundColor: on ? t.surface : 'transparent' }}>
-              <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c }} />
-              <Text style={{ fontFamily: fonts.medium, fontSize: 16, color: t.text, flex: 1 }}>{ACCENTS[k].name}</Text>
-              {on && <Text style={{ color: c, fontFamily: fonts.semibold }}>Selected</Text>}
-            </Press>
-          );
-        })}
-      </View>
-      <Card style={{ marginTop: 4 }}>
-        <Kicker style={{ color: t.accent }}>Preview · Today's goal</Kicker>
-        <Text style={{ fontFamily: fonts.serif, fontSize: 21, color: t.text, marginTop: 8 }}>Take a 20-minute walk with no phone.</Text>
-        <Button title="Done" small onPress={() => haptic.success()} style={{ alignSelf: 'flex-start', marginTop: 14 }} />
-      </Card>
     </View>,
     <View key="f" style={{ gap: 16 }}>
       <Kicker>Faith, your way</Kicker>
@@ -113,10 +91,11 @@ export default function Onboarding() {
         ))}
       </View>
     </View>,
-    <View key="l" style={{ gap: 16 }}>
+    // App lock uses Face ID, which only the phone app can do.
+    !web && <View key="l" style={{ gap: 16 }}>
       <Kicker>Private by default</Kicker>
       <Display>Lock your journal?</Display>
-      <Body style={{ color: t.muted }}>Use {lockInfo.label} to open Daily Light. Optional. Everything already stays on this phone.</Body>
+      <Body style={{ color: t.muted }}>Use {lockInfo.label} to open Daily Light on this phone. Optional.</Body>
       <Card style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={{ fontFamily: fonts.medium, fontSize: 16, color: t.text }}>App lock</Text>
         <Toggle
@@ -132,6 +111,8 @@ export default function Onboarding() {
       {!lockInfo.ok && <Muted>Set up a passcode, Face ID or fingerprint on your phone first to use this.</Muted>}
     </View>,
   ];
+  const screens = content.filter(Boolean) as React.ReactElement[];
+  const steps = screens.length;
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
@@ -143,7 +124,7 @@ export default function Onboarding() {
       </View>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }} keyboardShouldPersistTaps="handled">
         <Animated.View key={step} entering={FadeInRight.springify().damping(18).reduceMotion(ReduceMotion.System)} exiting={FadeOutLeft.duration(150).reduceMotion(ReduceMotion.System)}>
-          {content[step]}
+          {screens[step]}
         </Animated.View>
       </ScrollView>
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 24, paddingBottom: insets.bottom + 18 }}>

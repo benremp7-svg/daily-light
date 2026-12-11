@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useStore } from '../../src/lib/store';
 import { EMOTION_MAP } from '../../src/content/emotions';
@@ -57,7 +57,7 @@ export default function Recap() {
         const size = isMonth ? 30 : 38;
         return (
           <View key={k} style={{ alignItems: 'center', gap: 4 }}>
-            <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: e ? EMOTION_MAP[e.primary].color : t.empty }} />
+            {e ? <EmotionFace emotion={e.primary} size={size} /> : <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: t.empty }} />}
             {!isMonth && <Text style={{ fontFamily: fonts.medium, fontSize: 11, color: t.muted }}>{fromKey(k).toLocaleDateString('en-US', { weekday: 'narrow' })}</Text>}
           </View>
         );
@@ -73,7 +73,7 @@ export default function Recap() {
       <Muted>{sum.checkins} {sum.checkins === 1 ? 'check-in' : 'check-ins'} · {sum.goalsDone} {sum.goalsDone === 1 ? 'goal' : 'goals'} done</Muted>
     </View>,
     <View key="c" style={{ gap: 26 }}>
-      <Display>{isMonth ? 'Your month in colors' : 'Your week in colors'}</Display>
+      <Display>{isMonth ? 'Your month in faces' : 'Your week in faces'}</Display>
       {colors}
       {sum.topEmotion && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -121,7 +121,7 @@ export default function Recap() {
 
   return (
     <View ref={captureRef} collapsable={false} style={{ flex: 1 }}>
-      <Story slides={slides} autoMs={6000} onClose={() => router.back()} onShare={() => shareView(captureRef, 'Share your recap', false)} />
+      <Story slides={slides} autoMs={6000} onClose={() => router.back()} onShare={Platform.OS === 'web' ? undefined : () => shareView(captureRef, 'Share your recap', false)} />
     </View>
   );
 }

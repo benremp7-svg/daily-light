@@ -6,7 +6,7 @@ import { dateKey, fromKey } from '../lib/date';
 import type { DayRecord } from '../lib/model';
 import { morningValence, valence } from '../lib/stats';
 import { useTheme } from '../design/ui';
-import { fonts } from '../design/tokens';
+import { fonts, moodGray } from '../design/tokens';
 
 const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
@@ -32,6 +32,11 @@ export function YearPixels({ days, year }: { days: Record<string, DayRecord>; ye
           })
         )}
       </Svg>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, marginLeft: labelW }} accessible accessibilityLabel="Lighter squares are lighter days, darker squares are heavier days">
+        <Text style={{ fontFamily: fonts.medium, fontSize: 10, color: t.faint }}>heavier</Text>
+        {[-2, -1, 0, 1, 2].map((v) => <View key={v} style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: moodGray(v) }} />)}
+        <Text style={{ fontFamily: fonts.medium, fontSize: 10, color: t.faint }}>lighter</Text>
+      </View>
       <View style={{ position: 'absolute', left: 0, top: 18 }}>
         {[1, 10, 20, 31].map((d) => <Text key={d} style={{ position: 'absolute', top: (d - 1) * cell + cell / 2 - 7, fontFamily: fonts.medium, fontSize: 9, color: t.faint }}>{d}</Text>)}
       </View>

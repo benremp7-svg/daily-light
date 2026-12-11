@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useStore } from '../../src/lib/store';
 import { conceptById, TOPICS } from '../../src/content/concepts';
-import { crashCourseUrl } from '../../src/content/growthExtras';
+import { DEEP } from '../../src/content/concepts/deep';
+import { resourcesFor } from '../../src/content/concepts/resources';
 import { fromKey } from '../../src/lib/date';
 import { Button, Card, Grain, Kicker, Muted, Press, useTheme } from '../../src/design/ui';
 import { ChevronIcon, CloseIcon } from '../../src/design/Icons';
@@ -29,9 +30,12 @@ export default function ConceptScreen() {
   const [mine, setMine] = useState(prog?.explain ?? '');
   const [savedNote, setSavedNote] = useState(false);
   const reviewing = prog?.status === 'review' && !!prog.due && prog.due <= today;
-  const cc = TOPICS[c.topic].crashCourse;
+  const deep = DEEP[c.id];
+  const link = deep ? conceptById(deep.connects.id) : undefined;
+  const resources = resourcesFor(c.id);
+  const [answer, setAnswer] = useState(false);
 
-  useEffect(() => { g.seen(c.id); }, [c.id]);
+  useEffect(() => { g.seen(c.id); setAnswer(false); setDeeper(false); }, [c.id]);
 
   const done = (fn: () => void) => { fn(); setTimeout(() => router.back(), 380); };
   const enter = (i: number) => FadeInDown.delay(60 + i * 50).springify().damping(18).reduceMotion(ReduceMotion.System);
@@ -85,10 +89,51 @@ export default function ConceptScreen() {
           <Button kind="secondary" title="Practice: 60-second drill" onPress={() => router.push({ pathname: '/practice', params: { id: c.id } })} />
         )}
 
-        <Animated.View entering={enter(5)}>
+        {deep && (
+          <Animated.View entering={enter(5)} style={{ gap: 6 }}>
+            <Kicker>In more depth</Kicker>
+            <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 25, color: t.text }}>{deep.explain}</Text>
+          </Animated.View>
+        )}
+
+        {deep && (
+          <Card style={{ gap: 6 }}>
+            <Kicker>Common mistake</Kicker>
+            <Text style={{ fontFamily: fonts.body, fontSize: 15.5, lineHeight: 23, color: t.text }}>{deep.mistake}</Text>
+          </Card>
+        )}
+
+        {deep && (
+          <Card style={{ gap: 10 }}>
+            <Kicker>Practice</Kicker>
+            <Text style={{ fontFamily: fonts.medium, fontSize: 16, lineHeight: 23, color: t.text }}>{deep.practice.q}</Text>
+            {answer ? (
+              <Animated.View entering={FadeIn.duration(200).reduceMotion(ReduceMotion.System)} style={{ borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12 }}>
+                <Text style={{ fontFamily: fonts.body, fontSize: 15.5, lineHeight: 23, color: t.text }}>{deep.practice.a}</Text>
+              </Animated.View>
+            ) : (
+              <Button small kind="secondary" title="Show answer" onPress={() => setAnswer(true)} />
+            )}
+          </Card>
+        )}
+
+        {deep && link && (
+          <Press onPress={() => router.push({ pathname: '/concept/[id]', params: { id: link.id } })} accessibilityRole="button" accessibilityLabel={`Connects to ${link.name}`}>
+            <Card style={{ gap: 6 }}>
+              <Kicker>Connects to</Kicker>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                <Text style={{ flex: 1, fontFamily: fonts.serif, fontSize: 20, color: t.text }}>{link.name}</Text>
+                <ChevronIcon color={t.muted} size={16} dir="right" />
+              </View>
+              <Muted>{deep.connects.why}</Muted>
+            </Card>
+          </Press>
+        )}
+
+        <View>
           <Press onPress={() => setDeeper(!deeper)} accessibilityRole="button" accessibilityState={{ expanded: deeper }} haptics="select"
             style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6 }}>
-            <Kicker>Go deeper</Kicker>
+            <Kicker>A bit more</Kicker>
             <ChevronIcon color={t.muted} size={16} dir={deeper ? 'up' : 'down'} />
           </Press>
           {deeper && (
@@ -97,12 +142,23 @@ export default function ConceptScreen() {
               <Muted>Look up next: <Text style={{ color: t.text, fontFamily: fonts.medium }}>{c.related}</Text></Muted>
             </Animated.View>
           )}
-        </Animated.View>
+        </View>
 
-        {cc && (
-          <Press onPress={() => openLink(crashCourseUrl(cc))} accessibilityRole="link" accessibilityLabel="Watch more on Crash Course">
-            <Text style={{ fontFamily: fonts.medium, fontSize: 14, color: t.accent }}>Watch more on Crash Course →</Text>
-          </Press>
+        {resources.length > 0 && (
+          <Card style={{ gap: 4 }}>
+            <Kicker>Learn more</Kicker>
+            {resources.map((r) => (
+              <Press key={r.url} onPress={() => openLink(r.url)} accessibilityRole="link" accessibilityLabel={`${r.kind === 'video' ? 'Watch' : r.kind === 'book' ? 'Book' : 'Read'}: ${r.label}, ${r.source}`}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 0.5, borderTopColor: t.line }}>
+                <Text style={{ width: 52, fontFamily: fonts.medium, fontSize: 11, letterSpacing: 0.8, color: t.muted }}>{r.kind === 'video' ? 'WATCH' : r.kind === 'book' ? 'BOOK' : 'READ'}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontFamily: fonts.medium, fontSize: 15, color: t.text }}>{r.label}</Text>
+                  <Muted style={{ fontSize: 12.5 }}>{r.source}</Muted>
+                </View>
+                <Text style={{ color: t.muted, fontSize: 15 }}>↗</Text>
+              </Press>
+            ))}
+          </Card>
         )}
 
         <Card style={{ gap: 10 }}>

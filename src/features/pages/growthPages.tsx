@@ -86,7 +86,7 @@ export function LibraryPage() {
 // ── Reading list ──────────────────────────────────────────────────
 
 const STATUS: [BookStatus, string][] = [['not-started', 'Not started'], ['reading', 'Reading'], ['finished', 'Finished']];
-const SPINES = ['#2A2A2E', '#1F1F22', '#33302B', '#24272A', '#2C2826'];
+const SPINES = ['#2A2A2A', '#1F1F1F', '#333333', '#262626', '#2E2E2E'];
 
 export function BooksPage({ finish }: { finish?: string }) {
   const t = useTheme();
@@ -101,7 +101,9 @@ export function BooksPage({ finish }: { finish?: string }) {
   const [learned, setLearned] = useState('');
   const [celebrate, setCelebrate] = useState(false);
   const books = Object.values(state.books);
-  const active = books.filter((b) => b.status !== 'finished').sort((a, b) => (a.status === b.status ? a.addedAt.localeCompare(b.addedAt) : a.status === 'reading' ? -1 : 1));
+  const [topic, setTopic] = useState<TopicKey | 'all'>('all');
+  const topicsHere = TOPIC_ORDER.filter((k) => books.some((b) => b.topic === k && b.status !== 'finished'));
+  const active = books.filter((b) => b.status !== 'finished' && (topic === 'all' || b.topic === topic || b.status === 'reading')).sort((a, b) => (a.status === b.status ? a.addedAt.localeCompare(b.addedAt) : a.status === 'reading' ? -1 : 1));
   const done = finishedBooks(state);
   const goal = state.extras.growth?.bookGoal ?? 12;
   const year = booksThisYear(state, today);
@@ -136,6 +138,13 @@ export function BooksPage({ finish }: { finish?: string }) {
         </View>
       </Card>
 
+      {topicsHere.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          <Chip label="All" on={topic === 'all'} onPress={() => setTopic('all')} />
+          {topicsHere.map((k) => <Chip key={k} label={TOPICS[k].label} on={topic === k} onPress={() => setTopic(k)} />)}
+        </ScrollView>
+      )}
+
       <View style={{ gap: 10 }}>
         {active.map((b) => {
           const pct = b.totalPages ? b.currentPage / b.totalPages : 0;
@@ -145,7 +154,7 @@ export function BooksPage({ finish }: { finish?: string }) {
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontFamily: fonts.serifMedium, fontSize: 18, color: t.text }}>{b.title}</Text>
-                    <Muted style={{ marginTop: 2 }}>{b.author}</Muted>
+                    <Muted style={{ marginTop: 2 }}>{b.author}{b.topic && TOPICS[b.topic as TopicKey] ? ` · ${TOPICS[b.topic as TopicKey].label}` : ''}</Muted>
                   </View>
                   <Text style={{ fontFamily: fonts.medium, fontSize: 12, color: b.status === 'reading' ? t.accent : t.muted }}>{b.status === 'reading' ? 'Reading' : 'Not started'}</Text>
                 </View>
@@ -157,16 +166,17 @@ export function BooksPage({ finish }: { finish?: string }) {
                     <Muted style={{ fontSize: 12.5 }}>{b.totalPages ? `Page ${b.currentPage} of ${b.totalPages}` : `Page ${b.currentPage} · add page count for a progress bar`}</Muted>
                   </>
                 )}
+                {!!b.why && <Text style={{ fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: t.text }}>{b.why}</Text>}
                 {!!b.url && (
-                  <Press onPress={() => openLink(b.url!)} accessibilityRole="link" style={{ alignSelf: 'flex-start' }}>
-                    <Text style={{ fontFamily: fonts.medium, fontSize: 13, color: t.accent }}>Open link →</Text>
+                  <Press onPress={() => openLink(b.url!)} accessibilityRole="link" accessibilityLabel={`Open the page for ${b.title}`} style={{ alignSelf: 'flex-start' }}>
+                    <Text style={{ fontFamily: fonts.medium, fontSize: 13, color: t.accent, textDecorationLine: 'underline' }}>See the book ↗</Text>
                   </Press>
                 )}
               </Card>
             </Press>
           );
         })}
-        {!active.length && <Empty text="Add a book to get started." />}
+        {!active.length && <Empty text={topic === 'all' ? 'Add a book to get started.' : 'Nothing left on the list for this subject.'} />}
       </View>
 
       <SectionHeader kicker="Finished shelf" title={done.length ? `${done.length} ${done.length === 1 ? 'book' : 'books'}` : 'Your first one goes here'} />
@@ -176,7 +186,7 @@ export function BooksPage({ finish }: { finish?: string }) {
             <Press key={b.id} onPress={() => { setEditId(b.id); setForm({ title: b.title, author: b.author, url: b.url ?? '', pages: String(b.currentPage || '') }); editSheet.current?.open(); }}
               accessibilityRole="button" accessibilityLabel={`${b.title}, finished${b.rating ? `, rated ${b.rating} of 5` : ''}`}
               style={{ width: 44, height: 150 + ((b.title.length * 7) % 40), borderRadius: 6, backgroundColor: SPINES[i % SPINES.length], borderWidth: 0.5, borderColor: t.line, paddingVertical: 10, alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text numberOfLines={1} style={{ width: 130, transform: [{ rotate: '90deg' }], marginTop: 56, fontFamily: fonts.serifMedium, fontSize: 12.5, color: '#E9E6E0' }}>{b.title}</Text>
+              <Text numberOfLines={1} style={{ width: 130, transform: [{ rotate: '90deg' }], marginTop: 56, fontFamily: fonts.serifMedium, fontSize: 12.5, color: '#E8E8E8' }}>{b.title}</Text>
               <View style={{ width: 16, height: 2, backgroundColor: t.accent, borderRadius: 1 }} />
             </Press>
           ))}
@@ -202,6 +212,7 @@ export function BooksPage({ finish }: { finish?: string }) {
           <>
             <Kicker>{edit.author}</Kicker>
             <Text style={{ fontFamily: fonts.serif, fontSize: 24, color: t.text }}>{edit.title}</Text>
+            {!!edit.why && <Muted>{edit.why}</Muted>}
             {edit.status === 'finished' ? (
               <>
                 <Muted>Finished {edit.finishedAt ? prettyDate(edit.finishedAt) : ''}{edit.rating ? ` · ${'★'.repeat(edit.rating)}${'☆'.repeat(5 - edit.rating)}` : ''}</Muted>
@@ -229,7 +240,7 @@ export function BooksPage({ finish }: { finish?: string }) {
             )}
             {!!edit.url && <Button kind="secondary" title="Open link" onPress={() => openLink(edit.url!)} />}
             <Press onPress={() => { remove('books', edit.id); editSheet.current?.close(); }} style={{ alignSelf: 'flex-start' }} accessibilityLabel="Remove book">
-              <Text style={{ fontFamily: fonts.medium, color: '#C9363E', fontSize: 14 }}>Remove from list</Text>
+              <Text style={{ fontFamily: fonts.medium, color: t.text, fontSize: 14, textDecorationLine: 'underline' }}>Remove from list</Text>
             </Press>
           </>
         )}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useStore } from '../lib/store';
+import { EmotionFace } from '../design/EmotionFace';
 import { EMOTION_MAP } from '../content/emotions';
 import { dateKey, fromKey } from '../lib/date';
 import { Card, Press, useTheme } from '../design/ui';
@@ -44,9 +45,10 @@ export function MoodCalendar() {
             <View key={k} style={{ width: `${100 / 7}%`, aspectRatio: 1, padding: 3 }}>
               <Press disabled={future || !d} haptics="select" onPress={() => router.push({ pathname: '/page/[name]', params: { name: 'day', date: k } })}
                 accessibilityLabel={`${fromKey(k).toDateString()}${e ? `, ${EMOTION_MAP[e.primary].label}` : ''}`}
-                style={{ flex: 1, borderRadius: 9, backgroundColor: e ? EMOTION_MAP[e.primary].color : t.empty, opacity: future ? 0.3 : 1, alignItems: 'center', justifyContent: 'center', borderWidth: k === today ? 1.5 : 0, borderColor: t.text }}>
-                <Text style={{ fontFamily: fonts.medium, fontSize: 10.5, color: e ? 'rgba(11,11,12,0.7)' : t.faint }}>{fromKey(k).getDate()}</Text>
-                {e?.secondary && <View style={{ position: 'absolute', right: 3, bottom: 3, width: 7, height: 7, borderRadius: 4, backgroundColor: EMOTION_MAP[e.secondary].color, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' }} />}
+                style={{ flex: 1, borderRadius: 9, backgroundColor: t.empty, opacity: future ? 0.3 : 1, alignItems: 'center', justifyContent: 'center', borderWidth: k === today ? 1.5 : 0, borderColor: t.text }}>
+                {/* The day's feeling as a small face (shape + gray), with the date in the corner. */}
+                {e ? <EmotionFace emotion={e.primary} size={24} /> : <Text style={{ fontFamily: fonts.medium, fontSize: 10.5, color: t.faint }}>{fromKey(k).getDate()}</Text>}
+                {e && <Text style={{ position: 'absolute', left: 4, top: 2, fontFamily: fonts.medium, fontSize: 8.5, color: t.faint }}>{fromKey(k).getDate()}</Text>}
               </Press>
             </View>
           );

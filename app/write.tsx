@@ -109,7 +109,7 @@ export default function Write() {
         </View>
         {existing && (
           <Press onPress={() => { remove('journal', id); router.back(); }} style={{ alignSelf: 'flex-start', marginTop: 10 }} accessibilityLabel="Delete entry">
-            <Text style={{ fontFamily: fonts.medium, color: '#C9363E', fontSize: 14 }}>Delete this page</Text>
+            <Text style={{ fontFamily: fonts.medium, color: t.text, fontSize: 14, textDecorationLine: 'underline' }}>Delete this page</Text>
           </Press>
         )}
       </ScrollView>

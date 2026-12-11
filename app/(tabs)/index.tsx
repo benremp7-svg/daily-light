@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Animated, {
   useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming, ZoomIn,
@@ -156,7 +156,7 @@ export default function Today() {
           <Kicker style={{ marginBottom: 10 }}>Today's question</Kicker>
           <Text style={{ fontFamily: fonts.serifMedium, fontSize: 19, lineHeight: 26, color: t.text }}>{verse.checkInQuestion}</Text>
           <Field value={answer} onChangeText={setAnswer} placeholder="Jot a thought (optional)…" multiline style={{ marginTop: 14, minHeight: 72 }} accessibilityLabel="Your answer" />
-          <Muted style={{ fontSize: 12, marginTop: 6 }}>{answer ? 'Saved on your phone.' : 'Saves automatically.'}</Muted>
+          <Muted style={{ fontSize: 12, marginTop: 6 }}>{answer ? 'Saved.' : 'Saves automatically.'}</Muted>
         </Card>
       </Rise>
 
@@ -179,7 +179,7 @@ export default function Today() {
               <Press onPress={toggle} accessibilityLabel={saved ? 'Remove from saved' : 'Save verse'} hitSlop={10}>
                 <HeartIcon color={saved ? t.accent : t.muted} size={19} filled={saved} />
               </Press>
-              <Press onPress={() => shareView(shareRef, 'Share this verse')} accessibilityLabel="Share verse" hitSlop={10}>
+              <Press onPress={() => shareView(shareRef, 'Share this verse', true, `${verse.text}\n— ${verse.reference}`)} accessibilityLabel="Share verse" hitSlop={10}>
                 <ShareIcon color={t.muted} size={19} />
               </Press>
             </View>
@@ -275,7 +275,7 @@ function GoalCard({
       </View>
       {done ? (
         <Muted style={{ marginTop: 14 }}>Nice work. That counts.</Muted>
-      ) : (
+      ) : Platform.OS === 'web' ? null : (
         <Press onPress={onNoon} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, alignSelf: 'flex-start' }} accessibilityRole="switch" accessibilityState={{ checked: noon }}>
           <BellIcon color={noon ? t.accent : t.muted} size={16} />
           <Text style={{ fontFamily: fonts.medium, fontSize: 13, color: noon ? t.accent : t.muted }}>{noon ? "We'll remind you at noon" : 'Remind me at noon'}</Text>

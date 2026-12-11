@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { confirmAsync } from '../../lib/dialog';
 import { useStore } from '../../lib/store';
 import { addDays, fromKey, longDate } from '../../lib/date';
 import { newId, PersonalGoal } from '../../lib/model';
@@ -94,8 +95,8 @@ export function GoalPage({ id }: { id: string }) {
       </Card>
       <View style={{ flexDirection: 'row', gap: 16, paddingHorizontal: 4 }}>
         <Press onPress={() => { put('goals', { ...g, archived: true }); router.back(); }}><Muted>Archive</Muted></Press>
-        <Press onPress={() => Alert.alert('Delete this goal?', 'This can’t be undone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => { remove('goals', g.id); router.back(); } }])}>
-          <Text style={{ fontFamily: fonts.body, color: '#C9363E', fontSize: 14 }}>Delete</Text>
+        <Press onPress={async () => { if (await confirmAsync('Delete this goal?', 'This can’t be undone.', 'Delete', true)) { remove('goals', g.id); router.back(); } }}>
+          <Text style={{ fontFamily: fonts.medium, color: t.text, fontSize: 14, textDecorationLine: 'underline' }}>Delete</Text>
         </Press>
       </View>
     </PageShell>

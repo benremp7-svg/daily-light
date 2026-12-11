@@ -14,9 +14,9 @@ import { haptic } from './haptics';
 export function useTheme(): Theme {
   const sys = useColorScheme();
   const { state } = useStore();
-  const { theme, accent } = state.settings;
+  const { theme } = state.settings;
   const mode = theme === 'system' ? (sys === 'light' ? 'light' : 'dark') : theme;
-  return makeTheme(mode, accent);
+  return makeTheme(mode);
 }
 
 export { useReducedMotion };
@@ -105,8 +105,8 @@ export function Button({
   style?: StyleProp<ViewStyle>; small?: boolean; icon?: React.ReactNode;
 }) {
   const t = useTheme();
-  const bg = kind === 'primary' ? t.accent : kind === 'secondary' ? t.raised : kind === 'danger' ? '#C9363E' : 'transparent';
-  const fg = kind === 'primary' ? t.onAccent : kind === 'danger' ? '#FFFFFF' : t.text;
+  const bg = kind === 'primary' ? t.accent : kind === 'secondary' ? t.raised : 'transparent';
+  const fg = kind === 'primary' ? t.onAccent : t.text;
   return (
     <Press
       onPress={onPress}
@@ -118,7 +118,8 @@ export function Button({
         {
           backgroundColor: bg, borderRadius: 999, paddingVertical: small ? 9 : 15, paddingHorizontal: small ? 15 : 22,
           alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, opacity: disabled ? 0.35 : 1,
-          borderWidth: kind === 'ghost' ? 1 : 0, borderColor: t.line,
+          // Danger is an outlined button with a strong border (no red: the app is black and gray only).
+          borderWidth: kind === 'ghost' ? 1 : kind === 'danger' ? 1.5 : 0, borderColor: kind === 'danger' ? t.text : t.line,
         },
         style,
       ]}
@@ -143,7 +144,7 @@ export function Chip({ label, on, onPress, color }: { label: string; on: boolean
         borderColor: on ? color ?? t.text : t.line, backgroundColor: on ? color ?? t.text : 'transparent',
       }}
     >
-      <Text style={{ fontFamily: fonts.medium, fontSize: 14, color: on ? (color ? '#0B0B0C' : t.bg) : t.text }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.medium, fontSize: 14, color: on ? t.bg : t.text }}>{label}</Text>
     </Press>
   );
 }

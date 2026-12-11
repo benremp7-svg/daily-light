@@ -15,6 +15,9 @@ import { rescheduleAll, setupNotifications } from '../src/lib/notifications';
 import { earnedBadges } from '../src/lib/stats';
 import { useTheme } from '../src/design/ui';
 import { LockGate } from '../src/features/Lock';
+import { CloudProvider, useCloud } from '../src/lib/cloud';
+import { CloudBanner, CloudLoading, SignIn } from '../src/features/SignIn';
+import { hasRealData } from '../src/lib/syncCore';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -73,12 +76,19 @@ function MilestoneWatcher() {
   return null;
 }
 
+/**
+ * Setup screens only for an account that has never finished setup.
+ * If there's already real data (check-ins, journal, anything), setup is treated as done and fixed in place,
+ * so you can never be sent back to the setup screens once you've used the app.
+ */
 function OnboardingRedirect() {
-  const { ready, state } = useStore();
+  const { ready, state, setSettings } = useStore();
   const segments = useSegments();
   const router = useRouter();
   useEffect(() => {
-    if (ready && !state.settings.onboarded && segments[0] !== 'onboarding') router.replace('/onboarding');
+    if (!ready || state.settings.onboarded) return;
+    if (hasRealData(state)) { setSettings({ onboarded: true }); return; }
+    if (segments[0] !== 'onboarding') router.replace('/onboarding');
   }, [ready, state.settings.onboarded, segments[0]]);
   return null;
 }
@@ -86,11 +96,18 @@ function OnboardingRedirect() {
 function Root() {
   const t = useTheme();
   const { ready, state } = useStore();
-  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
-  if (!ready) return null;
+  const cloud = useCloud();
+  const waiting = !ready || cloud.phase === 'checking';
+  useEffect(() => { if (!waiting) SplashScreen.hideAsync().catch(() => {}); }, [waiting]);
+  if (waiting) return null;
+  // Cloud sign-in is on (the three EXPO_PUBLIC_ values are set): nothing opens until you're signed in
+  // and, on a new device, until your data has downloaded.
+  if (cloud.phase === 'signedOut') return <SignIn />;
+  if (cloud.phase === 'loading' || cloud.phase === 'loadError') return <CloudLoading />;
   const full = { presentation: 'fullScreenModal' as const, animation: 'fade' as const };
   return (
-    <LockGate enabled={state.settings.appLock}>
+    <LockGate enabled={state.settings.appLock && Platform.OS !== 'web'}>
+      <CloudBanner />
       <StatusBar style={t.mode === 'dark' ? 'light' : 'dark'} />
       <NotificationSync />
       {Platform.OS !== 'web' && <NotificationRouting />}
@@ -125,11 +142,13 @@ export default function Layout() {
   });
   if (!loaded) return null;
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#0B0B0C' }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#0B0B0B' }}>
       <StoreProvider>
-        <BottomSheetModalProvider>
-          <Root />
-        </BottomSheetModalProvider>
+        <CloudProvider>
+          <BottomSheetModalProvider>
+            <Root />
+          </BottomSheetModalProvider>
+        </CloudProvider>
       </StoreProvider>
     </GestureHandlerRootView>
   );
