@@ -1,5 +1,4 @@
 import type { EmotionKey } from '../content/emotions';
-import type { AccentKey } from '../design/tokens';
 
 export type ThemePref = 'system' | 'light' | 'dark';
 export type FaithLevel = 'verse' | 'reflection' | 'deeper';
@@ -14,7 +13,6 @@ export type Settings = {
   weeklyReview: boolean;
   missYou: boolean;
   theme: ThemePref;
-  accent: AccentKey;
   faithLevel: FaithLevel;
   interests: string[];
   goalPref: GoalPref;
@@ -36,7 +34,6 @@ export const DEFAULT_SETTINGS: Settings = {
   weeklyReview: true,
   missYou: true,
   theme: 'dark',
-  accent: 'gold',
   faithLevel: 'verse',
   interests: ['hockey', 'golf', 'school', 'friends'],
   goalPref: 'mix',
@@ -113,6 +110,7 @@ export type BookStatus = 'not-started' | 'reading' | 'finished';
 export type Book = {
   id: string; title: string; author: string; url?: string; totalPages?: number; currentPage: number;
   status: BookStatus; addedAt: string; startedAt?: string; finishedAt?: string; rating?: number; learned?: string;
+  topic?: string; why?: string; // set for books from the built-in reading list
 };
 export type VideoLink = { id: string; name: string; url: string; addedAt: string };
 export type PersonLog = { id: string; date: string; who: string; what: string };
@@ -158,6 +156,7 @@ export type GrowthExtras = {
   math: { date: string; conceptId: string; score: number }[];
   bookGoal: number; // books per year
   booksSeeded?: boolean;
+  booksVersion?: number; // built-in reading list version already added (see src/content/books.ts)
 };
 export const DEFAULT_GROWTH: GrowthExtras = { wordGoal: 200, goalSince: '2000-01-01', math: [], bookGoal: 12 };
 

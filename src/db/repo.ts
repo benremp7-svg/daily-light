@@ -3,8 +3,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, COLLECTIONS, CollectionName, DEFAULT_EXTRAS, DEFAULT_SETTINGS, emptyState } from '../lib/model';
 import { migrateV1 } from '../lib/migrate';
 
-// Storage lives only on this phone. On iOS/Android that's a SQLite database (expo-sqlite):
-// one table per collection (id, date, data JSON) plus a key/value table. On the web preview it's localStorage.
+// The local copy of your data. On iOS/Android that's a SQLite database (expo-sqlite):
+// one table per collection (id, date, data JSON) plus a key/value table. On the website it's localStorage.
+// When cloud sign-in is set up, src/lib/cloud.tsx keeps this copy in step with your private Supabase row.
 
 export interface Repo {
   load(): Promise<AppState>;
@@ -126,12 +127,12 @@ function webRepo(): Repo {
         const v1 = await readV1();
         if (v1) { cache = v1; save(); }
       }
-      return cache;
+      return JSON.parse(JSON.stringify(cache)) as AppState;
     },
     async put(coll, id, value) { (cache![coll] as any)[id] = value; save(); },
     async remove(coll, id) { delete (cache![coll] as any)[id]; save(); },
     async setKV(key, value) { (cache as any)[key] = value; save(); },
-    async replaceAll(state) { cache = state; save(); },
+    async replaceAll(state) { cache = JSON.parse(JSON.stringify(state)); save(); },
     async wipe() { cache = emptyState(); save(); },
   };
 }

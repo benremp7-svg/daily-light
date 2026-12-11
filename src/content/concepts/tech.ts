@@ -132,7 +132,7 @@ export const TECH: Concept[] = [
     idea: '"The cloud" just means computers in big data centers somewhere else that store your files and run apps for you over the internet.',
     example: 'Photos backed up to the cloud sit on servers in a data center, often copied to several places for safety.',
     tryIt: 'Check which of your apps store data in the cloud and which store it only on your phone.',
-    deeper: 'Data centers use huge amounts of electricity and water for cooling. This app, Daily Light, is the opposite of the cloud: everything stays on your phone.',
+    deeper: 'Data centers use huge amounts of electricity and water for cooling. Daily Light uses both: a copy on your device so it works offline, and a private copy in your own cloud account so nothing is lost.',
     related: 'Data centers',
   }),
   t('gps', {

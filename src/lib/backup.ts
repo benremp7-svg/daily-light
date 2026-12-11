@@ -37,7 +37,7 @@ export function toHtml(s: AppState) {
     const e = d.entry;
     const pages = Object.values(s.journal).filter((j) => j.date === d.date);
     return `<section>
-      <h2>${esc(longDate(d.date))}${e ? ` <span style="color:${EMOTION_MAP[e.primary].color}">● ${EMOTION_MAP[e.primary].label}</span>` : ''}</h2>
+      <h2>${esc(longDate(d.date))}${e ? ` <span class="m">· ${EMOTION_MAP[e.primary].label}</span>` : ''}</h2>
       <p class="m">Goal: ${esc(goalById(d.goalId).text)} ${d.goalDone ? '✓' : ''}</p>
       ${e?.words.length ? `<p class="m">${esc(e.words.join(' · '))}</p>` : ''}
       ${e?.gratitude ? `<p><i>Good thing:</i> ${esc(e.gratitude)}</p>` : ''}
@@ -49,8 +49,8 @@ export function toHtml(s: AppState) {
   const grat = Object.values(s.gratitude).map((g) => `<li>${esc(g.text)} <span class="m">${g.date}</span></li>`).join('');
   return `<html><head><meta charset="utf-8"><style>
     body{font-family:Georgia,serif;color:#121212;padding:36px;max-width:720px;margin:auto}
-    h1{font-weight:400;font-size:32px;margin:0 0 4px} h2{font-weight:400;font-size:19px;margin:26px 0 6px;border-top:1px solid #E2DED7;padding-top:16px}
-    .m{color:#6E6B66;font-family:-apple-system,Helvetica,sans-serif;font-size:12px} p{line-height:1.5;margin:6px 0} .j{border-left:2px solid #A88A5E;padding-left:10px}
+    h1{font-weight:400;font-size:32px;margin:0 0 4px} h2{font-weight:400;font-size:19px;margin:26px 0 6px;border-top:1px solid #DEDEDE;padding-top:16px}
+    .m{color:#6B6B6B;font-family:-apple-system,Helvetica,sans-serif;font-size:12px} p{line-height:1.5;margin:6px 0} .j{border-left:2px solid #9A9A9A;padding-left:10px}
   </style></head><body>
   <h1>Daily Light</h1><p class="m">${s.settings.name ? esc(s.settings.name) + ' · ' : ''}Exported ${new Date().toLocaleDateString()}</p>
   ${rows}${grat ? `<h2>Gratitude wall</h2><ul>${grat}</ul>` : ''}

@@ -6,7 +6,7 @@ import {
   AppState, CollectionName, Collections, DayRecord, DEFAULT_GROWTH, emptyState, Extras, GrowthDay, GrowthExtras, MAX_SWAPS, Settings,
 } from './model';
 import { conceptForDate } from './growth';
-import { STARTER_BOOKS } from '../content/growthExtras';
+import { BOOKS, BOOKS_VERSION, bookByKey, STARTER_TO_KEY } from '../content/books';
 
 /** Builds a fresh record for a date. Pure and deterministic. */
 export function makeDay(key: string, settings: Settings, days: Record<string, DayRecord> = {}): DayRecord {
@@ -117,14 +117,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (!ref.current.days[today]) writeDay(makeDay(today, ref.current.settings, ref.current.days));
     if (ref.current.extras.lastOpen !== today) setExtras((e) => ({ ...e, lastOpen: today }));
     if (!ref.current.growthDays[today]) updateGrowthDay(today, {});
-    // Starter reading list, added once. Deleting a book later never brings it back.
-    if (!ref.current.extras.growth?.booksSeeded) {
+    // Built-in reading list, added once per catalog version. Deleting a book later never brings it back.
+    const g = ref.current.extras.growth;
+    if ((g?.booksVersion ?? 0) < BOOKS_VERSION) {
       const now = new Date().toISOString();
-      STARTER_BOOKS.forEach((b, i) => {
-        const id = `starter-${i}`;
-        if (!ref.current.books[id]) put('books', { id, ...b, currentPage: 0, status: 'not-started', addedAt: now });
+      const seededBefore = !!g?.booksSeeded;
+      const books = ref.current.books;
+      // Upgrade the old starter books (they pointed at search pages) in place.
+      Object.entries(STARTER_TO_KEY).forEach(([id, key]) => {
+        const old = books[id]; const cat = bookByKey(key);
+        if (old && cat) put('books', { ...old, url: cat.url, topic: cat.topic, why: cat.why });
       });
-      setGrowth({ booksSeeded: true });
+      const have = new Set(Object.values(books).map((b) => b.title.toLowerCase()));
+      const starterKeys = new Set(Object.values(STARTER_TO_KEY));
+      BOOKS.forEach((cat) => {
+        const id = `lib-${cat.key}`;
+        // Someone who already had the starter list and deleted one of those books shouldn't get it back.
+        if (books[id] || have.has(cat.title.toLowerCase()) || (seededBefore && starterKeys.has(cat.key))) return;
+        put('books', { id, title: cat.title, author: cat.author, url: cat.url, topic: cat.topic, why: cat.why, currentPage: 0, status: 'not-started', addedAt: now });
+      });
+      setGrowth({ booksSeeded: true, booksVersion: BOOKS_VERSION });
     }
   }, [ready, today]);
 
